@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print - Virtual Tailor</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body { font: 13px/1.35 system-ui, "Segoe UI", sans-serif; color: #111; margin: 0; background: #eceff1; }
+  .bar { position: sticky; top: 0; background: #1f2d3d; color: #fff; padding: 8px 14px; display: flex; gap: 12px; align-items: center; }
+  .bar button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 0; background: #b8863b; color: #fff; cursor: pointer; }
+  .bar span { opacity: .8; }
+  .sheet { padding: 14px; display: flex; flex-wrap: wrap; gap: 4mm; justify-content: flex-start; }
+  .code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; }
+  .chip { display: inline-block; width: 3.2mm; height: 3.2mm; border: .2mm solid #0006; vertical-align: -.5mm; }
+
+  /* labels: 62 x 36 mm */
+  .label { width: 62mm; height: 36mm; background: #fff; border: .25mm dashed #999; padding: 2.5mm; display: flex; gap: 2.5mm; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }
+  .label img.qr { width: 26mm; height: 26mm; flex: none; }
+  .label .t { min-width: 0; display: flex; flex-direction: column; }
+  .label .c { font-size: 15pt; line-height: 1.05; }
+  .label .n { font-size: 8.5pt; font-weight: 600; margin-top: 1mm; max-height: 9mm; overflow: hidden; }
+  .label .s { font-size: 7pt; color: #333; margin-top: auto; }
+  .label .foot { position: absolute; }
+
+  /* job sheet: A4 */
+  .job { width: 210mm; min-height: 297mm; background: #fff; padding: 14mm; margin: 0 auto; }
+  .job h1 { margin: 0; font-size: 20pt; } .job .top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: .4mm solid #111; padding-bottom: 4mm; margin-bottom: 5mm; }
+  .job .grid { display: grid; grid-template-columns: 80mm 1fr; gap: 8mm; }
+  .job .photo { width: 80mm; border: .2mm solid #bbb; }
+  .job table { border-collapse: collapse; width: 100%; margin-bottom: 5mm; } .job td { padding: 1.4mm 2mm; border-bottom: .2mm solid #ccc; vertical-align: top; }
+  .job td:first-child { width: 28mm; color: #555; }
+  .fab { display: flex; gap: 3mm; align-items: center; margin-bottom: 3mm; } .fab img { width: 22mm; height: 22mm; object-fit: cover; border: .2mm solid #999; }
+  .sign { display: flex; gap: 12mm; margin-top: 18mm; } .sign div { flex: 1; border-top: .3mm solid #111; padding-top: 1.5mm; font-size: 9pt; }
+  .job img.qr { width: 24mm; height: 24mm; }
+  @media print {
+    body { background: #fff; } .bar { display: none; }
+    .sheet { padding: 0; } .job { margin: 0; padding: 0; width: auto; min-height: 0; }
+    @page { margin: 8mm; }
+  }
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="window.print()">Print</button><span id="info">Loading...</span></div>
+<div id="out"></div>
+<script src="/js/print.js"></script>
+</body>
+</html>
