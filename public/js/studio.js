@@ -14,8 +14,13 @@
       const d = await VT.api('/designs/' + encodeURIComponent(params.d));
       st.current = d;
       st.selected = { shirt: d.shirt.code, trouser: d.trouser.code };
-      st.cust = { customerName: d.customerName || '', phone: d.phone || '', notes: d.notes || '', status: d.status || 'Draft' };
+      st.cust = { customerName: d.customerName || '', phone: d.phone || '', notes: d.notes || '', status: d.status || 'Draft', customerCode: d.customerCode || '' };
       st.adjust = mergeAdj(d.adjust);
+    } else if (params.c && st.cust.customerCode !== params.c.toUpperCase()) {      // "New design" from a customer page
+      try {
+        const c = await VT.api('/customers/' + encodeURIComponent(params.c));
+        st.current = null; st.cust = { customerName: VT.customerName(c), phone: c.phone || '', notes: '', status: 'Draft', customerCode: c.code };
+      } catch (e) { VT.fail(e); }
     }
     // archived fabrics are hidden, except the ones used by the design that is open
     const keepCodes = st.current ? [st.current.shirt.code, st.current.trouser.code] : [];
@@ -43,7 +48,7 @@
     root.innerHTML =
       '<div class="studio"><div class="card controls">' +
       '<h2>Choose fabrics</h2>' + picker('shirt', 'Shirt') + picker('trouser', 'Trouser') +
-      '<h3>Customer / order</h3>' +
+      '<h3>Customer / order</h3><div class="row"><button type="button" class="btn small" id="cPick">Choose from customers</button><span class="help" id="cLink"></span></div>' +
       '<div class="cols2"><div><label class="field" for="cName">Customer name</label><input id="cName" type="text" maxlength="80" value="' + esc(st.cust.customerName) + '"></div>' +
       '<div><label class="field" for="cPhone">Phone</label><input id="cPhone" type="tel" maxlength="30" value="' + esc(st.cust.phone) + '"></div></div>' +
       '<label class="field" for="cNotes">Notes</label><textarea id="cNotes" maxlength="1000" placeholder="Fit, collar style, buttons...">' + esc(st.cust.notes) + '</textarea>' +
@@ -146,6 +151,17 @@
     bind('#cName', 'customerName'); bind('#cPhone', 'phone'); bind('#cNotes', 'notes'); bind('#cStatus', 'status');
     $('#cStatus').onchange = e => { st.cust.status = e.target.value; };
 
+    function showLink() {
+      const code = st.cust.customerCode;
+      $('#cLink').innerHTML = code ? 'Linked to <a href="#/customer/' + esc(code) + '">' + esc(code) + '</a> (measurements) <button type="button" class="btn small" id="cUnlink">Unlink</button>' : '';
+      const u = $('#cUnlink'); if (u) u.onclick = () => { st.cust.customerCode = ''; showLink(); };
+    }
+    showLink();
+    $('#cPick').onclick = () => VT.pickCustomer(c => {
+      st.cust.customerName = VT.customerName(c); st.cust.phone = c.phone || ''; st.cust.customerCode = c.code;
+      $('#cName').value = st.cust.customerName; $('#cPhone').value = st.cust.phone; showLink();
+    });
+
     function showSaved() {
       const d = st.current;
       $('#savedBox').innerHTML = d ? '<div class="saved-box"><b>Design <span class="code">' + esc(d.id) + '</span></b> is saved.<div class="row" style="margin-top:6px">' +
@@ -172,7 +188,7 @@
     }
     $('#bSave').onclick = () => save(false);
     $('#bSaveNew').onclick = () => save(true);
-    $('#bNew').onclick = () => { st.current = null; st.adjust = mergeAdj(); st.cust = { customerName: '', phone: '', notes: '', status: 'Draft' }; VT.go('#/studio'); };
+    $('#bNew').onclick = () => { st.current = null; st.adjust = mergeAdj(); st.cust = { customerName: '', phone: '', notes: '', status: 'Draft', customerCode: '' }; VT.go('#/studio'); };
     $('#bDownload').onclick = async () => {
       if (!rendered) { VT.toast('Nothing to download yet.', 'err'); return; }
       const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.95));

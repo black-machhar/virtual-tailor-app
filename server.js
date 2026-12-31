@@ -88,6 +88,7 @@ async function main() {
   const auth = makeAuth(process.env.ADMIN_PASSWORD || '', process.env.SESSION_SECRET || '');
   const app = express();
   app.disable('x-powered-by');
+  app.use('/api/customers/import', express.json({ limit: '6mb' }));   // old customer lists can be long
   app.use(express.json({ limit: '100kb' }));
 
   // --- session endpoints (always open) ---
@@ -225,6 +226,7 @@ async function main() {
     if (!STATUSES.includes(status)) throw new HttpError(400, 'Unknown status: ' + status);
     const out = { customerName: str(b.customerName, 80), phone: str(b.phone, 30), notes: str(b.notes, 1000), status };
     if (b.adjust !== undefined) out.adjust = cleanAdjust(b.adjust);
+    if (b.customerCode !== undefined) out.customerCode = str(b.customerCode, 20).toUpperCase();
     return out;
   };
   // Studio slider settings saved with a design (so it can be re-opened exactly as it was)
@@ -237,8 +239,13 @@ async function main() {
 
   app.get('/api/designs', wrap(async (req, res) => {
     let list = await store.getAll('designs');
-    const { q, status } = req.query;
+    const { q, status, customer } = req.query;
     if (status) list = list.filter(d => d.status === status);
+    if (customer) {                                   // designs of one customer: linked by code, or by the same phone number
+      const c = await store.getOne('customers', 'code', str(customer, 20).toUpperCase());
+      const dg = v => String(v || '').replace(/\D/g, '');
+      list = list.filter(d => d.customerCode === (c ? c.code : '-') || (c && dg(c.phone).length >= 6 && dg(d.phone) === dg(c.phone)));
+    }
     if (q) {
       const needle = String(q).toLowerCase();
       list = list.filter(d => [d.id, d.customerName, d.phone, d.notes, d.shirt && d.shirt.code, d.shirt && d.shirt.name, d.trouser && d.trouser.code, d.trouser && d.trouser.name].join(' ').toLowerCase().includes(needle));
@@ -285,6 +292,95 @@ async function main() {
     if (!cur) throw new HttpError(404, 'Design not found');
     await store.remove('designs', 'id', id);
     dropFile(DESIGN_DIR, cur.image);
+    res.json({ ok: true });
+  }));
+
+  // ================= CUSTOMERS (measurement data book) =================
+  // Measurement names are the shop's own words (same as the old register). Values are free text up to 25 characters (e.g. 42, 42.5, 24 1/2).
+  const SHIRT_KEYS = ['length', 'chest', 'pet', 'sit', 'shoulder', 'bai', 'coller', 'front'];
+  const PANT_KEYS = ['kamar', 'sit', 'length', 'moli', 'ghutan', 'galo', 'jhang'];
+  const onlyPhone = v => str(v, 20).replace(/[^0-9+\-() ]/g, '');
+  const digits = v => String(v || '').replace(/\D/g, '');
+  const group = (src, keys) => Object.fromEntries(keys.map(k => [k, str(src && src[k], 25)]).concat([['text', str(src && src.text, 255)]]));
+  const customerFields = b => ({
+    name: str(b.name, 100), surname: str(b.surname, 100), phone: onlyPhone(b.phone),
+    unit: b.unit === 'cm' ? 'cm' : 'in', notes: str(b.notes, 500),
+    shirt: group(b.shirt, SHIRT_KEYS), pant: group(b.pant, PANT_KEYS)
+  });
+  const customerView = c => ({ ...c, hasShirt: SHIRT_KEYS.some(k => c.shirt && c.shirt[k]), hasPant: PANT_KEYS.some(k => c.pant && c.pant[k]) });
+
+  app.get('/api/customers', wrap(async (req, res) => {
+    let list = await store.getAll('customers');
+    const q = str(req.query.q, 80).toLowerCase();
+    if (q) {
+      const qd = digits(q);
+      const words = q.split(/\s+/).filter(Boolean);
+      list = list.filter(c => {
+        const hay = [c.code, c.name, c.surname, c.name + ' ' + c.surname].join(' ').toLowerCase();
+        if (words.every(w => hay.includes(w))) return true;
+        return qd.length >= 3 && digits(c.phone).includes(qd);        // phone search: any part of the number
+      });
+    }
+    list.sort((a, b) => (a.name + ' ' + a.surname).toLowerCase().localeCompare((b.name + ' ' + b.surname).toLowerCase()));
+    res.json(list.map(customerView));
+  }));
+
+  // Import from the old register (CSV exported from the old database). Body: { items: [ { name, surname, phoneno, kamar, sit, ... } ] }
+  app.post('/api/customers/import', wrap(async (req, res) => {
+    const items = req.body && req.body.items;
+    if (!Array.isArray(items) || !items.length) throw new HttpError(400, 'The list is empty.');
+    if (items.length > 5000) throw new HttpError(400, 'Too many rows in one go (5000 max).');
+    const existing = await store.getAll('customers');
+    const seen = new Set(existing.map(c => [c.name, c.surname, digits(c.phone)].join('|').toLowerCase()));
+    let added = 0; const skipped = [];
+    items.forEach(x => { if (x) for (const k of Object.keys(x)) { const l = k.toLowerCase().trim(); if (l !== k) { x[l] = x[k]; } } });
+    for (let i = 0; i < items.length; i++) {
+      const x = items[i] || {};
+      const g = k => str(x[k], 255);
+      const name = str(g('name'), 100);
+      if (!name) { skipped.push({ row: i + 1, reason: 'no name' }); continue; }
+      const f = customerFields({
+        name, surname: g('surname'), phone: g('phoneno') || g('phone'), unit: 'in',
+        shirt: { length: g('length_s'), chest: g('chest_s'), pet: g('pet_s'), sit: g('sit_s'), shoulder: g('shoulder_s'), bai: g('bai_s'), coller: g('coller_s'), front: g('front_s'), text: g('text_s') },
+        pant: { kamar: g('kamar'), sit: g('sit'), length: g('length'), moli: g('moli'), ghutan: g('ghutan'), galo: g('galo'), jhang: g('jhang'), text: g('text_p') }
+      });
+      const key = [f.name, f.surname, digits(f.phone)].join('|').toLowerCase();
+      if (seen.has(key)) { skipped.push({ row: i + 1, reason: 'already in the book (' + f.name + ' ' + f.surname + ')' }); continue; }
+      seen.add(key);
+      const code = 'C-' + pad(await store.nextSeq('customer'), 4);
+      await store.insert('customers', { code, ...f, legacyNo: str(g('sno') || g('id'), 20), createdAt: now(), updatedAt: now() });
+      added++;
+    }
+    res.json({ added, skipped });
+  }));
+
+  app.get('/api/customers/:code', wrap(async (req, res) => {
+    const c = await store.getOne('customers', 'code', req.params.code.toUpperCase());
+    if (!c) throw new HttpError(404, 'Customer not found');
+    res.json(customerView(c));
+  }));
+
+  app.post('/api/customers', wrap(async (req, res) => {
+    const f = customerFields(req.body || {});
+    if (!f.name) throw new HttpError(400, 'Please enter the customer name.');
+    const code = 'C-' + pad(await store.nextSeq('customer'), 4);
+    const doc = { code, ...f, createdAt: now(), updatedAt: now() };
+    await store.insert('customers', doc);
+    res.status(201).json(customerView(doc));
+  }));
+
+  app.put('/api/customers/:code', wrap(async (req, res) => {
+    const code = req.params.code.toUpperCase();
+    if (!(await store.getOne('customers', 'code', code))) throw new HttpError(404, 'Customer not found');
+    const f = customerFields(req.body || {});
+    if (!f.name) throw new HttpError(400, 'Please enter the customer name.');
+    res.json(customerView(await store.update('customers', 'code', code, { ...f, updatedAt: now() })));
+  }));
+
+  app.delete('/api/customers/:code', wrap(async (req, res) => {
+    const code = req.params.code.toUpperCase();
+    if (!(await store.getOne('customers', 'code', code))) throw new HttpError(404, 'Customer not found');
+    await store.remove('customers', 'code', code);      // saved designs keep the name and phone they were saved with
     res.json({ ok: true });
   }));
 

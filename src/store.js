@@ -9,7 +9,7 @@ const path = require('path');
 // ---------- JSON file back end ----------
 function fileBackend(dataDir) {
   const file = path.join(dataDir, 'db.json');
-  let db = { fabrics: [], designs: [], counters: {} };
+  let db = { fabrics: [], designs: [], customers: [], counters: {} };
   if (fs.existsSync(file)) db = Object.assign(db, JSON.parse(fs.readFileSync(file, 'utf8')));
   let writing = Promise.resolve();
   const save = () => {
@@ -49,6 +49,7 @@ async function mongoBackend(uri, dbName) {
   await db.command({ ping: 1 });
   await db.collection('fabrics').createIndex({ code: 1 }, { unique: true });
   await db.collection('designs').createIndex({ id: 1 }, { unique: true });
+  await db.collection('customers').createIndex({ code: 1 }, { unique: true });
   const strip = d => { if (d) delete d._id; return d; };
   return {
     name: 'MongoDB (' + uri.replace(/\/\/[^@]*@/, '//***@') + ' / ' + dbName + ')',

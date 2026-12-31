@@ -95,3 +95,18 @@ Under each fabric picker, **Adjust shirt / trouser pattern size and colour** ope
 - **Reset** puts the sliders back. **Remember this size for the fabric** saves the real width of the photo on the fabric, so every design uses that size from then on.
 
 The slider settings are saved with each design and restored when it is opened again. Choosing a different fabric resets the sliders for that garment.
+
+## Customers (measurement data book)
+
+The **Customers** page is the shop's measurement register. You can add a person with only measurements, with no design or fabric.
+
+- Each customer gets an ID (C-0001, C-0002 ...), name, surname, phone number, and all the shirt and trouser measurements (Length, Chest, Pet, Sit, Shoulder, Bai, Coller, Front / Kamar, Sit, Length, Moli, Ghutan, Galo, Jhang), a note for the shirt, a note for the trouser, and other notes. Choose inches or cm per customer.
+- **Search** by name, surname, full name, or any part of the phone number. The box at the top of every page also understands a phone number or a customer ID (C-0001).
+- **Print measurements** makes one A4 page with the customer's details and all measurements.
+- **New design** on a customer opens the Studio with the name and phone filled in. In the Studio, **Choose from customers** does the same. The design is linked to the customer, and the customer page lists their designs.
+- To change a measurement name, edit the list at the top of `public/js/customers.js` and `public/js/print.js`.
+
+### Importing the old register
+Settings (gear icon) -> One-time tools -> **Import customers from the old register (CSV)**. Export the old table `data` as CSV with the column names in the first row. People already in the book (same name, surname and phone) are skipped, so it is safe to import twice. Columns ending in `_s` become shirt measurements; the others become trouser measurements.
+
+The old "Import names" and "Match photos" tools moved to the same place (Settings -> One-time tools).

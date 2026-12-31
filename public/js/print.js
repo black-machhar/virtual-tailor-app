@@ -1,4 +1,4 @@
-// Print pages: fabric labels (?labels=SH-001,TR-002) and the job sheet (?design=VT-...)
+// Print pages: fabric labels (?labels=SH-001,TR-002), the job sheet (?design=VT-...) and the measurement sheet (?customer=C-0001)
 (function () {
   'use strict';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,10 +42,32 @@
     document.title = d.id + ' - job sheet';
   }
 
+  // Measurement sheet: one A4 page. Labels are the shop's own measurement words (same list as in customers.js).
+  const SHIRT = [['length', 'Length'], ['chest', 'Chest'], ['pet', 'Pet (stomach)'], ['sit', 'Sit'], ['shoulder', 'Shoulder'], ['bai', 'Bai (sleeve)'], ['coller', 'Coller (collar)'], ['front', 'Front']];
+  const PANT = [['kamar', 'Kamar (waist)'], ['sit', 'Sit'], ['length', 'Length'], ['moli', 'Moli'], ['ghutan', 'Ghutan (knee)'], ['galo', 'Galo'], ['jhang', 'Jhang (thigh)']];
+  async function customer(code) {
+    const c = await get('/api/customers/' + encodeURIComponent(code));
+    const name = [c.name, c.surname].filter(Boolean).join(' ');
+    info.textContent = 'Measurement sheet for ' + name + ' (one A4 page)';
+    const rows = (defs, m) => defs.map(([k, label]) => '<tr><td>' + esc(label) + '</td><td class="v">' + esc((m || {})[k] || '') + '</td></tr>').join('');
+    const note = (title, text) => '<div class="nbox"><div class="nt">' + title + '</div><div class="nv">' + esc(text || '') + '</div></div>';
+    out.innerHTML = '<div class="job mcard"><div class="top"><div><h1>Measurement sheet</h1><div class="code" style="font-size:14pt">' + esc(c.code) + '</div>' +
+      '<div>Printed: ' + esc(when(new Date().toISOString())) + ' &nbsp; Last updated: ' + esc(when(c.updatedAt)) + '</div></div>' +
+      '<img class="qr" src="' + qr('/customer/' + c.code) + '" alt=""></div>' +
+      '<table class="who"><tr><td>Name</td><td class="v big">' + esc(name) + '</td><td>Phone</td><td class="v big">' + esc(c.phone || '') + '</td></tr></table>' +
+      '<div class="unit">All measurements in <b>' + (c.unit === 'cm' ? 'cm' : 'inches') + '</b></div>' +
+      '<div class="two"><div><h2>Shirt</h2><table class="m">' + rows(SHIRT, c.shirt) + '</table>' + note('Shirt notes', c.shirt && c.shirt.text) + '</div>' +
+      '<div><h2>Trouser</h2><table class="m">' + rows(PANT, c.pant) + '</table>' + note('Trouser notes', c.pant && c.pant.text) + '</div></div>' +
+      (c.notes ? note('Other notes', c.notes) : '') +
+      '<div class="sign"><div>Tailor</div><div>Date</div></div></div>';
+    document.title = c.code + ' - measurements';
+  }
+
   (async function () {
     try {
       if (qs.get('labels')) await labels(qs.get('labels').split(',').map(s => s.trim().toUpperCase()).filter(Boolean));
       else if (qs.get('design')) await job(qs.get('design'));
+      else if (qs.get('customer')) await customer(qs.get('customer'));
       else info.textContent = 'Nothing to print.';
       await waitImages();
     } catch (e) { info.textContent = 'Error: ' + e.message; }

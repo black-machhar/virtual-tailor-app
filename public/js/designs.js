@@ -47,7 +47,7 @@
       '<div class="detail"><div>' + (d.imageUrl ? '<a href="' + esc(d.imageUrl) + '" target="_blank"><img class="big" src="' + esc(d.imageUrl) + '" alt="Design preview"></a>' : '<div class="empty">No image</div>') + '</div>' +
       '<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div style="flex:1">' + fab(d.shirt, 'Shirt') + fab(d.trouser, 'Trouser') + '</div>' +
       '<div style="text-align:center"><img class="qr" src="' + VT.qrSrc('/design/' + d.id) + '" alt="QR"><div class="help">Scan to open</div></div></div>' +
-      '<h3>Customer</h3><div class="cols2"><div><label class="field" for="gName">Name</label><input id="gName" type="text" maxlength="80" value="' + esc(d.customerName) + '"></div>' +
+      '<h3>Customer</h3>' + (d.customerCode ? '<div class="help">In the customer book: <a href="#/customer/' + esc(d.customerCode) + '">' + esc(d.customerCode) + ' (measurements)</a></div>' : '') + '<div class="cols2"><div><label class="field" for="gName">Name</label><input id="gName" type="text" maxlength="80" value="' + esc(d.customerName) + '"></div>' +
       '<div><label class="field" for="gPhone">Phone</label><input id="gPhone" type="tel" maxlength="30" value="' + esc(d.phone) + '"></div></div>' +
       '<label class="field" for="gNotes">Notes</label><textarea id="gNotes" maxlength="1000">' + esc(d.notes) + '</textarea>' +
       '<label class="field" for="gStatus">Status</label><select id="gStatus">' + VT.state.health.statuses.map(s => '<option' + (s === d.status ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select>' +

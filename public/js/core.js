@@ -7,7 +7,7 @@
       fabrics: [],                                   // all fabrics, including archived
       selected: { shirt: null, trouser: null },      // fabric codes chosen in the studio
       current: null,                                 // saved design being edited in the studio (or null)
-      cust: { customerName: '', phone: '', notes: '', status: 'Draft' },
+      cust: { customerName: '', phone: '', notes: '', status: 'Draft', customerCode: '' },
       labelSel: new Set(),
       fabricFilter: { q: '', category: '', archived: 'no' }
     },
@@ -93,7 +93,7 @@
     const parts = path.split('/').filter(Boolean);
     const name = parts[0] || 'studio';
     const params = Object.fromEntries(new URLSearchParams(query || ''));
-    VT.$$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === (name === 'fabric' ? 'fabrics' : name === 'design' ? 'designs' : name)));
+    VT.$$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.nav === (name === 'fabric' ? 'fabrics' : name === 'design' ? 'designs' : name === 'customer' ? 'customers' : name)));
     const handler = VT.views[name];
     if (!handler) { view.innerHTML = '<div class="empty">Page not found. <a href="#/studio">Go to the studio</a></div>'; return; }
     try {

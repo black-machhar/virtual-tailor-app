@@ -188,3 +188,46 @@ details.tune summary { cursor: pointer; padding: 9px 0; font-weight: 600; font-s
 details.tune[open] { padding-bottom: 10px; }
 details.tune label.field b { font-weight: 700; color: var(--accent); margin-left: 4px; }
 @media (min-width: 901px) { .stage { position: sticky; top: 64px; } }   /* model stays in view while you move the sliders */
+
+/* customers (data book) */
+.clist { display: flex; flex-direction: column; gap: 8px; }
+.crow { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border-radius: var(--radius); padding: 12px 14px; box-shadow: 0 1px 3px #0001; text-decoration: none; color: inherit; border: 0; font: inherit; text-align: left; width: 100%; cursor: pointer; }
+.crow:hover { background: #fcfbf8; }
+.crow .cn { display: flex; flex-direction: column; min-width: 0; } .crow .cn b { font-size: 16px; } .crow .cm { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.mcols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.mcell { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding: 6px 0; gap: 8px; }
+.mcell span { color: var(--muted); } .mcell b { font-size: 16px; }
+.mform { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 10px; }
+.tools { display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; }
+@media (max-width: 900px) { .mform { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .mcols { grid-template-columns: 1fr; } .mform { grid-template-columns: 1fr 1fr; } }
+
+/* phones: much bigger buttons and touch targets */
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .btn { min-height: 54px; padding: 14px 20px; font-size: 17px; border-radius: 12px; }
+  .btn.small { min-height: 48px; padding: 11px 16px; font-size: 16px; }
+  .icon-btn { font-size: 26px; min-width: 48px; min-height: 48px; }
+  .brand-mark { font-size: 16px; padding: 6px 10px; }
+  .top { height: 60px; } .stage { top: 60px; }
+  .find input { height: 46px; font-size: 16px; }
+  #nav a { padding: 19px 2px; font-size: 14px; }
+  body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  #toasts { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  input[type=text], input[type=search], input[type=number], input[type=password], input[type=tel], select { min-height: 52px; font-size: 17px; }
+  textarea { font-size: 17px; }
+  label.field { font-size: 14px; margin-top: 14px; }
+  input[type=checkbox], .fcard .pick { width: 28px; height: 28px; }
+  .tabs button { min-height: 52px; font-size: 16px; }
+  details.tune summary { padding: 15px 0; font-size: 16px; }
+  input[type=range] { height: 36px; }
+  input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+  input[type=range]::-moz-range-thumb { width: 30px; height: 30px; }
+  .tile .t { font-size: 12px; }
+  .picker .grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .crow { padding: 16px; } .crow .cn b { font-size: 18px; }
+  .page-head .btn { flex: 1 1 45%; text-align: center; }
+  .modal .foot .btn { flex: 1; }
+  .modal .foot { gap: 10px; }
+}

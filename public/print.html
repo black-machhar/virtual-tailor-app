@@ -34,6 +34,17 @@
   .fab { display: flex; gap: 3mm; align-items: center; margin-bottom: 3mm; } .fab img { width: 22mm; height: 22mm; object-fit: cover; border: .2mm solid #999; }
   .sign { display: flex; gap: 12mm; margin-top: 18mm; } .sign div { flex: 1; border-top: .3mm solid #111; padding-top: 1.5mm; font-size: 9pt; }
   .job img.qr { width: 24mm; height: 24mm; }
+  /* measurement sheet: one A4 page */
+  .mcard h2 { font-size: 13pt; margin: 0 0 2mm; border-bottom: .4mm solid #111; padding-bottom: 1mm; }
+  .mcard table.who td { border-bottom: .2mm solid #999; padding: 2.5mm 2mm; } .mcard table.who td:first-child, .mcard table.who td:nth-child(3) { width: 18mm; color: #555; }
+  .mcard .big { font-size: 15pt; font-weight: 600; }
+  .mcard .unit { margin: 2mm 0 5mm; font-size: 10pt; }
+  .mcard .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+  .mcard table.m td { padding: 0; height: 11.5mm; border-bottom: .25mm solid #666; vertical-align: bottom; }
+  .mcard table.m td:first-child { width: 42mm; color: #333; font-size: 10.5pt; padding-bottom: 1mm; }
+  .mcard .v { font-size: 15pt; font-weight: 600; padding-left: 2mm; }
+  .nbox { border: .25mm solid #666; margin-top: 4mm; min-height: 26mm; padding: 1.5mm 2mm; } .nbox .nt { font-size: 8.5pt; color: #555; } .nbox .nv { white-space: pre-wrap; font-size: 11pt; }
+  .mcard .sign { margin-top: 12mm; }
   @media print {
     body { background: #fff; } .bar { display: none; }
     .sheet { padding: 0; } .job { margin: 0; padding: 0; width: auto; min-height: 0; }

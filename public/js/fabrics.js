@@ -249,6 +249,7 @@
 
 
   // Form data for saving an existing fabric record again (used by archive and the photo matcher)
+  VT.tools = VT.tools || {}; VT.tools.importNames = importNames; VT.tools.matchPhotos = matchPhotos;
   VT.fabricFD = function (f, extra) {
     const fd = new FormData();
     ['name', 'colorName', 'pattern', 'hex', 'composition', 'weightGsm', 'widthCm', 'swatchWidthCm', 'supplier', 'pricePerMeter', 'stockMeters', 'location', 'notes']
@@ -365,8 +366,7 @@
     const flt = VT.state.fabricFilter, sel = VT.state.labelSel;
     root.innerHTML =
       '<div class="page-head"><div class="grow"><h1>Fabric library</h1><div class="muted" id="fCount"></div></div>' +
-      '<button class="btn" id="fImport">Import names</button><button class="btn" id="fPhotos">Match photos</button>' +
-      '<button class="btn accent" id="fAdd">+ Add fabric</button></div>' +
+            '<button class="btn accent" id="fAdd">+ Add fabric</button></div>' +
       '<div class="toolbar"><input id="fQ" type="search" placeholder="Search name, ID, colour, supplier..." value="' + esc(flt.q) + '">' +
       '<select id="fCat"><option value="">All types</option><option value="shirt">Shirt</option><option value="trouser">Trouser</option></select>' +
       '<select id="fArch"><option value="no">Active</option><option value="only">Archived</option><option value="all">All</option></select>' +
@@ -394,8 +394,6 @@
     $('#fQ').oninput = e => { flt.q = e.target.value; draw(); };
     $('#fCat').onchange = e => { flt.category = e.target.value; draw(); };
     $('#fArch').onchange = e => { flt.archived = e.target.value; draw(); };
-    $('#fImport').onclick = () => importNames(() => draw());
-    $('#fPhotos').onclick = () => matchPhotos(() => draw());
     $('#fAdd').onclick = () => openForm(null, saved => { draw(); VT.go('#/fabric/' + saved.code); });
     $('#fGrid').onchange = e => { const c = e.target.dataset.pick; if (c) { e.target.checked ? sel.add(c) : sel.delete(c); draw(); } };
     $('#fAll').onclick = () => { VT.state.fabrics.filter(f => matches(f, flt)).forEach(f => sel.add(f.code)); draw(); };
@@ -413,7 +411,7 @@
       '<a href="#/fabrics">&larr; All fabrics</a></div>' +
       '<button class="btn accent" id="dPreview">Preview on model</button><button class="btn" id="dLabel">Print label</button>' +
       '<button class="btn" id="dEdit">Edit</button><button class="btn" id="dArch">' + (f.archived ? 'Restore' : 'Archive') + '</button><button class="btn danger" id="dDel">Delete</button></div>' +
-      (f.hasPhoto ? '' : '<div class="card" style="margin-bottom:12px;background:#fff6e6">This fabric has no photo yet. Press <b>Edit</b> to add one, or use <b>Match photos</b> on the Fabrics page. It cannot be used in the studio until then.</div>') +
+      (f.hasPhoto ? '' : '<div class="card" style="margin-bottom:12px;background:#fff6e6">This fabric has no photo yet. Press <b>Edit</b> to add one, or use Settings (gear icon) &rarr; One-time tools &rarr; Match photos. It cannot be used in the studio until then.</div>') +
       '<div class="detail"><div><a href="' + esc(f.imageUrl) + '" target="_blank" title="Open full size"><img class="big" src="' + esc(f.imageUrl) + '" alt="' + esc(f.name) + '"></a></div>' +
       '<div class="card"><div class="row" style="align-items:flex-start;justify-content:space-between"><dl class="kv" style="flex:1;margin:0">' +
       row('ID', '<span class="code">' + esc(f.code) + '</span>') + row('Type', esc(f.category === 'shirt' ? 'Shirt fabric' : 'Trouser fabric')) +
